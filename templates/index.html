@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}RuralHealth Access — Healthcare for Every Village{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ─────────────────────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="hero-bg-pattern"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center min-vh-75 py-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <span class="hero-tag"><i class="bi bi-geo-alt-fill me-1"></i>Serving Rural Telangana & Beyond</span>
+        <h1 class="hero-heading mt-3">
+          Quality Healthcare<br>
+          <span class="text-gradient">At Your Doorstep</span>
+        </h1>
+        <p class="hero-sub mt-4">
+          Find trusted doctors near you, book appointments in seconds,
+          and access your health records — even with slow or no internet.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mt-5">
+          <a href="{{ url_for('doctors') }}" class="btn btn-primary btn-lg px-4">
+            <i class="bi bi-search-heart me-2"></i>Find Doctors
+          </a>
+          {% if not session.user_id %}
+          <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg px-4">
+            <i class="bi bi-person-plus me-2"></i>Join Free
+          </a>
+          {% else %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-lg px-4">
+            <i class="bi bi-calendar2-check me-2"></i>My Appointments
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center" data-aos="fade-left">
+        <div class="hero-illustration">
+          <div class="hero-card-float card-1">
+            <i class="bi bi-heart-pulse text-danger fs-4"></i>
+            <span>Live Monitoring</span>
+          </div>
+          <div class="hero-card-float card-2">
+            <i class="bi bi-calendar-check text-success fs-4"></i>
+            <span>Easy Booking</span>
+          </div>
+          <div class="hero-card-float card-3">
+            <i class="bi bi-wifi-off text-warning fs-4"></i>
+            <span>Works Offline</span>
+          </div>
+          <div class="hero-blob">
+            <i class="bi bi-hospital fs-1 text-primary"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats ─────────────────────────────────────────────────────────────── -->
+<section class="stats-section py-5">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-person-badge-fill"></i></div>
+          <div class="stat-num">{{ total_doctors }}+</div>
+          <div class="stat-label">Verified Doctors</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+          <div class="stat-num">{{ total_users }}+</div>
+          <div class="stat-label">Patients Served</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-calendar2-check-fill"></i></div>
+          <div class="stat-num">{{ total_apts }}+</div>
+          <div class="stat-label">Appointments</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-geo-fill"></i></div>
+          <div class="stat-num">12+</div>
+          <div class="stat-label">Districts Covered</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Quick Search ───────────────────────────────────────────────────────── -->
+<section class="search-section py-5 bg-light-custom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-tag">Quick Search</span>
+      <h2 class="section-heading mt-2">Find the Right Doctor</h2>
+    </div>
+    <div class="search-box-hero">
+      <form action="{{ url_for('doctors') }}" method="GET" class="d-flex flex-wrap gap-3 align-items-end">
+        <div class="flex-grow-1">
+          <label class="form-label fw-500">What do you need?</label>
+          <div class="input-group input-group-lg">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" class="form-control" placeholder="Doctor name or specialization…"/>
+          </div>
+        </div>
+        <div style="min-width:200px">
+          <label class="form-label fw-500">Specialization</label>
+          <select name="specialization" class="form-select form-select-lg">
+            <option value="">All Specializations</option>
+            {% for s in specializations %}
+            <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary btn-lg px-5">Search</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ── Specializations ────────────────────────────────────────────────────── -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-tag">Browse by Category</span>
+      <h2 class="section-heading mt-2">Specializations We Cover</h2>
+    </div>
+    <div class="row g-3 justify-content-center">
+      {% set icons = {
+  'Cardiologist':'heart-pulse',
+  'General Physician':'hospital',
+  'Pediatrician':'person',
+  'Orthopedist':'bandaid',
+  'Gynecologist':'gender-female',
+  'Dermatologist':'droplet',
+  'ENT Specialist':'ear',
+  'Neurologist':'activity',
+  'Ophthalmologist':'eye',
+  'Psychiatrist':'emoji-smile'
+} %}
+      {% for spec in specializations %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="{{ url_for('doctors', specialization=spec) }}" class="spec-card text-decoration-none">
+          <div class="spec-icon">
+            <i class="bi bi-{{ icons.get(spec, 'heart') }}"></i>
+          </div>
+          <div class="spec-name">{{ spec }}</div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Featured Doctors ───────────────────────────────────────────────────── -->
+<section class="py-5 bg-light-custom">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+      <div>
+        <span class="section-tag">Top Rated</span>
+        <h2 class="section-heading mt-2">Featured Doctors</h2>
+      </div>
+      <a href="{{ url_for('doctors') }}" class="btn btn-outline-primary">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for doc in featured %}
+      <div class="col-md-6 col-lg-4">
+        <div class="doctor-card">
+          <div class="doctor-card-header">
+            <div class="doctor-avatar"><i class="bi bi-person-circle"></i></div>
+            <div class="doctor-badge">Available</div>
+          </div>
+          <div class="doctor-card-body">
+            <h5 class="doctor-name">{{ doc.name }}</h5>
+            <span class="doctor-spec">{{ doc.specialization }}</span>
+            <div class="doctor-meta mt-3">
+              <span><i class="bi bi-geo-alt text-primary me-1"></i>{{ doc.location }}</span>
+              <span><i class="bi bi-clock text-success me-1"></i>{{ doc.availability }}</span>
+              {% if doc.fee %}<span><i class="bi bi-currency-rupee text-warning me-1"></i>₹{{ doc.fee }}</span>{% endif %}
+            </div>
+          </div>
+          <div class="doctor-card-footer">
+            <a href="{{ url_for('doctor_detail', doc_id=doc.id) }}" class="btn btn-sm btn-outline-primary flex-fill">View</a>
+            <a href="{{ url_for('book', doc_id=doc.id) }}" class="btn btn-sm btn-primary flex-fill">Book Now</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ───────────────────────────────────────────────────────────── -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-tag">Why Choose Us</span>
+      <h2 class="section-heading mt-2">Built for Rural India</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon bg-primary-soft"><i class="bi bi-wifi-off text-primary fs-3"></i></div>
+          <h5 class="mt-3">Offline-Ready</h5>
+          <p class="text-muted small">Works with slow or no internet. Your data is cached locally so you never lose access.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon bg-success-soft"><i class="bi bi-geo-alt-fill text-success fs-3"></i></div>
+          <h5 class="mt-3">Location-Based</h5>
+          <p class="text-muted small">Find doctors nearest to your village or town. Filter by district and specialty.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon bg-warning-soft"><i class="bi bi-shield-check text-warning fs-3"></i></div>
+          <h5 class="mt-3">Verified Doctors</h5>
+          <p class="text-muted small">All doctors are verified and their credentials checked. Trust every appointment.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────────────────────── -->
+{% if not session.user_id %}
+<section class="cta-section py-5">
+  <div class="container text-center">
+    <h2 class="cta-heading">Ready to Access Better Healthcare?</h2>
+    <p class="cta-sub mt-3">Join thousands of rural families who trust RuralHealth.</p>
+    <a href="{{ url_for('register') }}" class="btn btn-white btn-lg mt-4 px-5">
+      Get Started — It's Free <i class="bi bi-arrow-right ms-2"></i>
+    </a>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

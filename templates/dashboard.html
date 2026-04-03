@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — RuralHealth{% endblock %}
+{% block content %}
+
+<section class="page-hero py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="page-hero-title">My <span class="text-gradient">Dashboard</span></h1>
+        <p class="text-muted">Welcome back, {{ session.user_name }}!</p>
+      </div>
+      <a href="{{ url_for('doctors') }}" class="btn btn-primary">
+        <i class="bi bi-calendar-plus me-2"></i>Book New
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-5">
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card bg-primary-soft">
+          <div class="dash-stat-icon text-primary"><i class="bi bi-calendar2-check"></i></div>
+          <div class="dash-stat-num">{{ upcoming|length }}</div>
+          <div class="dash-stat-label">Upcoming</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card bg-success-soft">
+          <div class="dash-stat-icon text-success"><i class="bi bi-check-circle"></i></div>
+          <div class="dash-stat-num">{{ completed|length }}</div>
+          <div class="dash-stat-label">Completed</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card bg-danger-soft">
+          <div class="dash-stat-icon text-danger"><i class="bi bi-x-circle"></i></div>
+          <div class="dash-stat-num">{{ cancelled|length }}</div>
+          <div class="dash-stat-label">Cancelled</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card bg-warning-soft">
+          <div class="dash-stat-icon text-warning"><i class="bi bi-calendar-range"></i></div>
+          <div class="dash-stat-num">{{ (upcoming|length) + (completed|length) + (cancelled|length) }}</div>
+          <div class="dash-stat-label">Total</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs dash-tabs mb-4" id="aptTabs">
+      <li class="nav-item">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabUpcoming">
+          <i class="bi bi-calendar2-check me-1"></i>Upcoming
+          {% if upcoming %}<span class="tab-count">{{ upcoming|length }}</span>{% endif %}
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCompleted">
+          <i class="bi bi-check-circle me-1"></i>Completed
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCancelled">
+          <i class="bi bi-x-circle me-1"></i>Cancelled
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Upcoming -->
+      <div class="tab-pane fade show active" id="tabUpcoming">
+        {% if upcoming %}
+        <div class="row g-3">
+          {% for apt in upcoming %}
+          <div class="col-md-6">
+            <div class="apt-card apt-upcoming">
+              <div class="apt-card-header">
+                <div>
+                  <h6 class="apt-doc">{{ apt.doc_name }}</h6>
+                  <span class="apt-spec">{{ apt.specialization }}</span>
+                </div>
+                <span class="apt-status status-upcoming">Upcoming</span>
+              </div>
+              <div class="apt-details">
+                <span><i class="bi bi-calendar3 me-1"></i>{{ apt.date }}</span>
+                <span><i class="bi bi-clock me-1"></i>{{ apt.time }}</span>
+                <span><i class="bi bi-geo-alt me-1"></i>{{ apt.location }}</span>
+              </div>
+              {% if apt.notes %}
+              <div class="apt-notes"><i class="bi bi-chat-text me-1"></i>{{ apt.notes }}</div>
+              {% endif %}
+              <div class="apt-actions mt-3">
+                <a href="{{ url_for('book', doc_id=apt.doctor_id) }}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-arrow-repeat me-1"></i>Reschedule
+                </a>
+                <form method="POST" action="{{ url_for('cancel_appointment', apt_id=apt.id) }}" class="d-inline"
+                      onsubmit="return confirm('Cancel this appointment?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-x-circle me-1"></i>Cancel
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state text-center py-5">
+          <i class="bi bi-calendar-x fs-1 text-muted"></i>
+          <h5 class="mt-3">No upcoming appointments</h5>
+          <p class="text-muted">Book a doctor to get started</p>
+          <a href="{{ url_for('doctors') }}" class="btn btn-primary mt-2">Find Doctors</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Completed -->
+      <div class="tab-pane fade" id="tabCompleted">
+        {% if completed %}
+        <div class="row g-3">
+          {% for apt in completed %}
+          <div class="col-md-6">
+            <div class="apt-card apt-completed">
+              <div class="apt-card-header">
+                <div>
+                  <h6 class="apt-doc">{{ apt.doc_name }}</h6>
+                  <span class="apt-spec">{{ apt.specialization }}</span>
+                </div>
+                <span class="apt-status status-completed">Completed</span>
+              </div>
+              <div class="apt-details">
+                <span><i class="bi bi-calendar3 me-1"></i>{{ apt.date }}</span>
+                <span><i class="bi bi-clock me-1"></i>{{ apt.time }}</span>
+                <span><i class="bi bi-geo-alt me-1"></i>{{ apt.location }}</span>
+              </div>
+              <div class="apt-actions mt-3">
+                <a href="{{ url_for('book', doc_id=apt.doctor_id) }}" class="btn btn-sm btn-primary">
+                  <i class="bi bi-calendar-plus me-1"></i>Book Again
+                </a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state text-center py-5">
+          <i class="bi bi-check-circle fs-1 text-muted"></i>
+          <h5 class="mt-3">No completed appointments yet</h5>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Cancelled -->
+      <div class="tab-pane fade" id="tabCancelled">
+        {% if cancelled %}
+        <div class="row g-3">
+          {% for apt in cancelled %}
+          <div class="col-md-6">
+            <div class="apt-card apt-cancelled">
+              <div class="apt-card-header">
+                <div>
+                  <h6 class="apt-doc">{{ apt.doc_name }}</h6>
+                  <span class="apt-spec">{{ apt.specialization }}</span>
+                </div>
+                <span class="apt-status status-cancelled">Cancelled</span>
+              </div>
+              <div class="apt-details">
+                <span><i class="bi bi-calendar3 me-1"></i>{{ apt.date }}</span>
+                <span><i class="bi bi-clock me-1"></i>{{ apt.time }}</span>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state text-center py-5">
+          <i class="bi bi-x-circle fs-1 text-muted"></i>
+          <h5 class="mt-3">No cancelled appointments</h5>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Offline cached doctors -->
+    <div id="offlineDoctors" class="mt-5 d-none">
+      <h5><i class="bi bi-cloud-slash me-2"></i>Last Viewed Doctors (Cached)</h5>
+      <div class="row g-3" id="cachedDoctorsList"></div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+// Show cached doctors if available
+const cached = localStorage.getItem('rha_doctors_cache');
+if (cached) {
+  try {
+    const docs = JSON.parse(cached);
+    const container = document.getElementById('cachedDoctorsList');
+    const section   = document.getElementById('offlineDoctors');
+    docs.slice(0, 4).forEach(d => {
+      container.innerHTML += `
+        <div class="col-md-3">
+          <div class="cached-doc-card">
+            <div class="cached-doc-avatar"><i class="bi bi-person-circle"></i></div>
+            <div class="cached-doc-name">${d.name}</div>
+            <div class="cached-doc-spec">${d.specialization}</div>
+            <div class="cached-doc-loc"><i class="bi bi-geo-alt me-1"></i>${d.location}</div>
+          </div>
+        </div>`;
+    });
+    section.classList.remove('d-none');
+  } catch(e) {}
+}
+</script>
+{% endblock %}

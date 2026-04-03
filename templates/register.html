@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Register — RuralHealth{% endblock %}
+{% block content %}
+
+<section class="auth-section">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="auth-card">
+          <div class="auth-header text-center">
+            <div class="auth-icon mb-3"><i class="bi bi-person-plus"></i></div>
+            <h2 class="fw-700">Create Account</h2>
+            <p class="text-muted">Join RuralHealth — free forever</p>
+          </div>
+          <form method="POST" action="{{ url_for('register') }}" novalidate id="regForm">
+            <div class="mb-3">
+              <label class="form-label">Full Name</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input type="text" name="name" class="form-control" placeholder="Your full name" required minlength="2"/>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email Address</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" name="email" class="form-control" placeholder="you@example.com" required/>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input type="password" name="password" id="pwd" class="form-control" placeholder="Min 6 characters" required minlength="6" oninput="checkStrength(this.value)"/>
+                <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('pwd',this)"><i class="bi bi-eye"></i></button>
+              </div>
+              <div id="strengthBar" class="password-strength mt-2 d-none">
+                <div id="strengthFill"></div>
+              </div>
+              <small id="strengthLabel" class="text-muted"></small>
+            </div>
+            <div class="mb-4">
+              <label class="form-label">Confirm Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                <input type="password" name="confirm_password" id="pwd2" class="form-control" placeholder="Repeat password" required/>
+                <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('pwd2',this)"><i class="bi bi-eye"></i></button>
+              </div>
+              <small id="matchMsg" class=""></small>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 btn-lg">
+              <i class="bi bi-person-check me-2"></i>Create Account
+            </button>
+          </form>
+          <hr class="my-4"/>
+          <div class="text-center">
+            <p class="text-muted mb-2">Already have an account?</p>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary w-100">Log In</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function togglePwd(id, btn) {
+  const f = document.getElementById(id);
+  const s = f.type === 'text';
+  f.type = s ? 'password' : 'text';
+  btn.innerHTML = s ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+}
+
+function checkStrength(v) {
+  const bar = document.getElementById('strengthBar');
+  const fill = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+  bar.classList.remove('d-none');
+  let score = 0;
+  if (v.length >= 6) score++;
+  if (v.length >= 10) score++;
+  if (/[A-Z]/.test(v)) score++;
+  if (/[0-9]/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  const levels = [
+    {pct:20,color:'#ef4444',text:'Very Weak'},
+    {pct:40,color:'#f97316',text:'Weak'},
+    {pct:60,color:'#eab308',text:'Fair'},
+    {pct:80,color:'#22c55e',text:'Good'},
+    {pct:100,color:'#10b981',text:'Strong'},
+  ];
+  const lvl = levels[Math.min(score,4)];
+  fill.style.width = lvl.pct + '%';
+  fill.style.background = lvl.color;
+  label.textContent = lvl.text;
+  label.style.color = lvl.color;
+}
+
+document.getElementById('pwd2').addEventListener('input', function() {
+  const msg = document.getElementById('matchMsg');
+  if (this.value === document.getElementById('pwd').value) {
+    msg.textContent = '✓ Passwords match';
+    msg.className = 'text-success';
+  } else {
+    msg.textContent = '✗ Passwords do not match';
+    msg.className = 'text-danger';
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Find Doctors — RuralHealth{% endblock %}
+{% block content %}
+
+<section class="page-hero py-5">
+  <div class="container">
+    <h1 class="page-hero-title">Find <span class="text-gradient">Doctors</span></h1>
+    <p class="text-muted">{{ doctors|length }} doctor(s) found — filtered for your search</p>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <!-- Search & Filter Bar -->
+    <div class="filter-bar mb-5">
+      <form method="GET" action="{{ url_for('doctors') }}" class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">Search</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" class="form-control" placeholder="Name or specialization…" value="{{ search_q }}"/>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Specialization</label>
+          <select name="specialization" class="form-select">
+            <option value="">All Specializations</option>
+            {% for s in specializations %}
+            <option value="{{ s }}" {% if s == selected_spec %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Location</label>
+          <select name="location" class="form-select">
+            <option value="">All Locations</option>
+            {% for l in locations %}
+            <option value="{{ l }}" {% if l == selected_loc %}selected{% endif %}>{{ l }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary w-100">Apply</button>
+        </div>
+      </form>
+    </div>
+
+    {% if selected_spec or selected_loc or search_q %}
+    <div class="mb-4 d-flex gap-2 flex-wrap align-items-center">
+      <span class="text-muted">Active filters:</span>
+      {% if search_q %}<span class="filter-tag">Search: {{ search_q }} <a href="{{ url_for('doctors', specialization=selected_spec, location=selected_loc) }}" class="ms-2">×</a></span>{% endif %}
+      {% if selected_spec %}<span class="filter-tag">{{ selected_spec }} <a href="{{ url_for('doctors', q=search_q, location=selected_loc) }}" class="ms-2">×</a></span>{% endif %}
+      {% if selected_loc %}<span class="filter-tag">{{ selected_loc }} <a href="{{ url_for('doctors', q=search_q, specialization=selected_spec) }}" class="ms-2">×</a></span>{% endif %}
+      <a href="{{ url_for('doctors') }}" class="text-danger small">Clear all</a>
+    </div>
+    {% endif %}
+
+    {% if doctors %}
+    <div class="row g-4" id="doctorsGrid">
+      {% for doc in doctors %}
+      <div class="col-md-6 col-lg-4">
+        <div class="doctor-card" data-doc-id="{{ doc.id }}" data-doc-name="{{ doc.name }}" data-spec="{{ doc.specialization }}" data-loc="{{ doc.location }}" data-avail="{{ doc.availability }}" data-fee="{{ doc.fee }}">
+          <div class="doctor-card-header">
+            <div class="doctor-avatar"><i class="bi bi-person-circle"></i></div>
+            <div class="doctor-badge available-badge">
+              <i class="bi bi-circle-fill me-1" style="font-size:0.5rem"></i>Available
+            </div>
+          </div>
+          <div class="doctor-card-body">
+            <h5 class="doctor-name">{{ doc.name }}</h5>
+            <span class="doctor-spec">{{ doc.specialization }}</span>
+            {% if doc.experience %}
+            <div class="exp-badge mt-2">{{ doc.experience }} yrs experience</div>
+            {% endif %}
+            <div class="doctor-meta mt-3">
+              <div><i class="bi bi-geo-alt text-primary me-1"></i>{{ doc.location }}</div>
+              <div><i class="bi bi-clock text-success me-1"></i>{{ doc.availability }}</div>
+              {% if doc.fee %}<div><i class="bi bi-currency-rupee text-warning me-1"></i>Consultation: ₹{{ doc.fee }}</div>{% endif %}
+              {% if doc.phone %}<div><i class="bi bi-telephone text-info me-1"></i>{{ doc.phone }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="doctor-card-footer">
+            <a href="{{ url_for('doctor_detail', doc_id=doc.id) }}" class="btn btn-sm btn-outline-primary flex-fill">
+              <i class="bi bi-person-lines-fill me-1"></i>Profile
+            </a>
+            <a href="{{ url_for('book', doc_id=doc.id) }}" class="btn btn-sm btn-primary flex-fill">
+              <i class="bi bi-calendar-plus me-1"></i>Book
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state text-center py-5">
+      <i class="bi bi-search fs-1 text-muted"></i>
+      <h4 class="mt-3">No doctors found</h4>
+      <p class="text-muted">Try adjusting your filters or search terms</p>
+      <a href="{{ url_for('doctors') }}" class="btn btn-primary mt-2">View All Doctors</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+// Cache doctors list in localStorage for offline use
+document.addEventListener('DOMContentLoaded', () => {
+  const cards = document.querySelectorAll('.doctor-card[data-doc-id]');
+  if (cards.length > 0) {
+    const doctors = Array.from(cards).map(c => ({
+      id: c.dataset.docId,
+      name: c.dataset.docName,
+      specialization: c.dataset.spec,
+      location: c.dataset.loc,
+      availability: c.dataset.avail,
+      fee: c.dataset.fee
+    }));
+    try { localStorage.setItem('rha_doctors_cache', JSON.stringify(doctors)); } catch(e) {}
+  }
+});
+</script>
+{% endblock %}

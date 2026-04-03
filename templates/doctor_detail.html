@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ doctor.name }} — RuralHealth{% endblock %}
+{% block content %}
+
+<section class="py-5">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('doctors') }}">Doctors</a></li>
+        <li class="breadcrumb-item active">{{ doctor.name }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="detail-profile-card">
+          <div class="detail-avatar"><i class="bi bi-person-circle"></i></div>
+          <h3 class="mt-3">{{ doctor.name }}</h3>
+          <span class="doctor-spec">{{ doctor.specialization }}</span>
+          {% if doctor.experience %}
+          <div class="mt-3">
+            <span class="info-pill"><i class="bi bi-award me-1"></i>{{ doctor.experience }} Years Experience</span>
+          </div>
+          {% endif %}
+          <div class="detail-info mt-4">
+            <div class="detail-info-row">
+              <i class="bi bi-geo-alt-fill text-primary"></i>
+              <span>{{ doctor.location }}</span>
+            </div>
+            <div class="detail-info-row">
+              <i class="bi bi-clock-fill text-success"></i>
+              <span>{{ doctor.availability }}</span>
+            </div>
+            {% if doctor.fee %}
+            <div class="detail-info-row">
+              <i class="bi bi-currency-rupee text-warning"></i>
+              <span>₹{{ doctor.fee }} Consultation Fee</span>
+            </div>
+            {% endif %}
+            {% if doctor.phone %}
+            <div class="detail-info-row">
+              <i class="bi bi-telephone-fill text-info"></i>
+              <span>{{ doctor.phone }}</span>
+            </div>
+            {% endif %}
+          </div>
+          <a href="{{ url_for('book', doc_id=doctor.id) }}" class="btn btn-primary w-100 mt-4 btn-lg">
+            <i class="bi bi-calendar-plus me-2"></i>Book Appointment
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="detail-content-card">
+          <h4 class="mb-4">About Dr. {{ doctor.name.split()[1] }}</h4>
+          <p class="text-muted">
+            Dr. {{ doctor.name.split()[-1] }} is a highly qualified {{ doctor.specialization }} 
+            based in {{ doctor.location }}, Telangana. With {{ doctor.experience or 'several' }} years of 
+            experience in the field, they specialize in providing comprehensive healthcare solutions 
+            to patients across rural and semi-urban areas.
+          </p>
+
+          <div class="row g-3 mt-2">
+            <div class="col-sm-6">
+              <div class="info-box">
+                <div class="info-box-icon"><i class="bi bi-person-badge"></i></div>
+                <div>
+                  <div class="info-box-label">Specialization</div>
+                  <div class="info-box-value">{{ doctor.specialization }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="info-box">
+                <div class="info-box-icon"><i class="bi bi-geo-alt"></i></div>
+                <div>
+                  <div class="info-box-label">Location</div>
+                  <div class="info-box-value">{{ doctor.location }}, TS</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="info-box">
+                <div class="info-box-icon"><i class="bi bi-clock"></i></div>
+                <div>
+                  <div class="info-box-label">Working Hours</div>
+                  <div class="info-box-value">{{ doctor.availability }}</div>
+                </div>
+              </div>
+            </div>
+            {% if doctor.fee %}
+            <div class="col-sm-6">
+              <div class="info-box">
+                <div class="info-box-icon"><i class="bi bi-currency-rupee"></i></div>
+                <div>
+                  <div class="info-box-label">Consultation Fee</div>
+                  <div class="info-box-value">₹{{ doctor.fee }}</div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="mt-4">
+            <h5>Book a Slot</h5>
+            <a href="{{ url_for('book', doc_id=doctor.id) }}" class="btn btn-primary px-4">
+              <i class="bi bi-calendar-plus me-2"></i>Schedule Appointment
+            </a>
+            <a href="{{ url_for('doctors') }}" class="btn btn-outline-secondary ms-2 px-4">
+              <i class="bi bi-arrow-left me-2"></i>Back to Doctors
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
